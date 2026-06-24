@@ -1,0 +1,38 @@
+@model ResturantBooking.ViewModels.LoginViewModel
+@{ ViewData["Title"] = "Login"; }
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <div class="card border-0 shadow">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-1">Welcome Back</h3>
+                <p class="text-muted mb-4">Sign in to your account</p>
+
+                <form asp-action="Login" method="post">
+                    <div asp-validation-summary="All" class="alert alert-danger @(ViewContext.ModelState.IsValid ? "d-none" : "")"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control" placeholder="email@example.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                        <input asp-for="Password" class="form-control" placeholder="••••••" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100 fw-bold py-2">Sign In</button>
+                </form>
+
+                <hr />
+                <p class="text-center mb-0">
+                    Don't have an account?
+                    <a asp-action="Register" class="text-warning fw-semibold">Register here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

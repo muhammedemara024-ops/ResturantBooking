@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RestaurantBook</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        :root { --accent: #e85d04; --accent-dark: #c44e00; }
+        body { background: #f4f6f9; font-family: 'Segoe UI', sans-serif; }
+        .navbar { background: #fff !important; box-shadow: 0 2px 12px rgba(0,0,0,.09); }
+        .navbar-brand { font-weight: 800; font-size: 1.35rem; color: var(--accent) !important; letter-spacing: -.5px; }
+        .nav-link { font-weight: 500; }
+        .nav-link:hover, .nav-link:focus { color: var(--accent) !important; }
+        .btn-accent { background: var(--accent); color: #fff; border: none; }
+        .btn-accent:hover { background: var(--accent-dark); color: #fff; }
+        .avatar-sm { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
+        footer { background: #1f2937; color: #9ca3af; padding: 1.8rem 0; margin-top: 3rem; }
+        /* Pagination */
+        .page-item.active .page-link { background: var(--accent); border-color: var(--accent); }
+        .page-link { color: var(--accent); }
+        .page-link:hover { color: var(--accent-dark); }
+    </style>
+</head>
+<body>
+<header>
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">🍽️ RestaurantBook</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Restaurant" asp-action="Index">Restaurants</a></li>
+                    @if (Context.Session.GetString("UserRole") != null)
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Booking" asp-action="Index">My Bookings</a></li>
+                    }
+                    @if (Context.Session.GetString("UserRole") == "Admin")
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Admin</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-controller="TimeSlot" asp-action="Index">Time Slots</a></li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+                <!-- Search bar -->
+                <form class="d-flex me-3" asp-controller="Restaurant" asp-action="Index" method="get">
+                    <div class="input-group input-group-sm">
+                        <input name="search" class="form-control" placeholder="Search restaurants…"
+                               value="@Context.Request.Query["search"]" style="min-width:180px" />
+                        <button class="btn btn-accent" type="submit">🔍</button>
+                    </div>
+                </form>
+                <ul class="navbar-nav">
+                    @if (Context.Session.GetString("UserName") != null)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                                @if (!string.IsNullOrEmpty(Context.Session.GetString("UserImage")))
+                                {
+                                    <img src="@Context.Session.GetString("UserImage")" class="avatar-sm" alt="avatar" />
+                                }
+                                else
+                                {
+                                    <span class="avatar-sm bg-warning d-inline-flex align-items-center justify-content-center fw-bold text-white"
+                                          style="font-size:.85rem">
+                                        @(Context.Session.GetString("UserName")?.Substring(0,1).ToUpper())
+                                    </span>
+                                }
+                                @Context.Session.GetString("UserName")
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><span class="dropdown-item-text text-muted small">@Context.Session.GetString("UserRole")</span></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item" asp-controller="Account" asp-action="EditProfile">✏️ Edit Profile</a></li>
+                                <li><a class="dropdown-item" asp-controller="Account" asp-action="Logout">🚪 Logout</a></li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Login</a></li>
+                        <li class="nav-item"><a class="btn btn-sm btn-accent ms-2 px-3" asp-controller="Account" asp-action="Register">Register</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<div class="container mt-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm">
+            <i class="me-2">✅</i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+            <i class="me-2">❌</i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @RenderBody()
+</div>
+
+<footer>
+    <div class="container text-center">
+        <p class="mb-0">&copy; @DateTime.Now.Year RestaurantBook — All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- Delete Confirmation Modal (global, reused by all delete buttons) -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">⚠️ Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body fs-5" id="deleteModalBody">
+                Are you sure you want to delete this item? This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger px-4">Yes, Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+<script>
+// Global delete confirmation modal handler
+function confirmDelete(actionUrl, itemName) {
+    document.getElementById('deleteModalBody').textContent =
+        'Are you sure you want to delete "' + itemName + '"? This cannot be undone.';
+    document.getElementById('deleteForm').action = actionUrl;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+// Image preview helper
+function previewImage(input, imgId) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) { document.getElementById(imgId).src = e.target.result; };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,51 @@
+@model ResturantBooking.Models.Booking
+@{ ViewData["Title"] = "Booking Details"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-warning text-dark fw-bold">Booking #@Model.Id</div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-5">Customer</dt>
+                    <dd class="col-7">@Model.Customer?.FullName</dd>
+
+                    <dt class="col-5">Restaurant</dt>
+                    <dd class="col-7">@Model.Table?.Restaurant?.Name</dd>
+
+                    <dt class="col-5">Table</dt>
+                    <dd class="col-7">@Model.Table?.TableNumber (Cap: @Model.Table?.Capacity)</dd>
+
+                    <dt class="col-5">Date</dt>
+                    <dd class="col-7">@Model.BookingDate.ToString("dddd, MMMM dd yyyy")</dd>
+
+                    <dt class="col-5">Time Slot</dt>
+                    <dd class="col-7">@Model.TimeSlot?.DisplayTime</dd>
+
+                    <dt class="col-5">Guests</dt>
+                    <dd class="col-7">@Model.NumberOfGuests</dd>
+
+                    <dt class="col-5">Status</dt>
+                    <dd class="col-7">
+                        @{
+                            string badgeClass = Model.Status switch {
+                                ResturantBooking.Models.BookingStatus.Confirmed => "bg-success",
+                                ResturantBooking.Models.BookingStatus.Cancelled => "bg-danger",
+                                ResturantBooking.Models.BookingStatus.Completed => "bg-secondary",
+                                _ => "bg-warning text-dark"
+                            };
+                        }
+                        <span class="badge @badgeClass">@Model.Status</span>
+                    </dd>
+                </dl>
+            </div>
+            <div class="card-footer bg-transparent d-flex gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">Back to Bookings</a>
+                @if (Model.Status == ResturantBooking.Models.BookingStatus.Pending)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

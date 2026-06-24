@@ -1,0 +1,27 @@
+@model IEnumerable<ResturantBooking.Models.Review>
+@{ ViewData["Title"] = "Reviews"; }
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Reviews</h2>
+    <a asp-action="Create" class="btn btn-warning">+ Write Review</a>
+</div>
+@foreach (var r in Model)
+{
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <strong>@r.Customer?.FullName</strong> — <em>@r.Restaurant?.Name</em>
+                    <div>
+                        @for (int i = 1; i <= 5; i++) { <span style="color:@(i <= r.Rating ? "#f4a261" : "#ccc")">★</span> }
+                        <small class="text-muted ms-2">@r.CreatedAt.ToString("MMM dd, yyyy")</small>
+                    </div>
+                    @if (!string.IsNullOrEmpty(r.Comment)) { <p class="mt-2 mb-0">@r.Comment</p> }
+                </div>
+                @if (Context.Session.GetString("UserRole") == "Admin" || r.CustomerId.ToString() == Context.Session.GetString("UserId"))
+                {
+                    <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                }
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,40 @@
+@model ResturantBooking.Models.Table
+@{ ViewData["Title"] = "Add Table"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-4">Add New Table</h3>
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    <div class="mb-3">
+                        <label asp-for="RestaurantId" class="form-label fw-semibold">Restaurant</label>
+                        <select asp-for="RestaurantId" asp-items="ViewBag.Restaurants" class="form-select">
+                            <option value="">-- Select --</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="TableNumber" class="form-label fw-semibold"></label>
+                        <input asp-for="TableNumber" class="form-control" placeholder="e.g. T-01" />
+                        <span asp-validation-for="TableNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Capacity" class="form-label fw-semibold"></label>
+                        <input asp-for="Capacity" class="form-control" type="number" min="1" max="20" />
+                        <span asp-validation-for="Capacity" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4 form-check">
+                        <input asp-for="IsAvailable" class="form-check-input" />
+                        <label asp-for="IsAvailable" class="form-check-label">Available</label>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning fw-bold">Add Table</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

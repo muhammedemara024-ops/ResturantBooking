@@ -1,0 +1,24 @@
+@model ResturantBooking.Models.MenuItem
+@{ ViewData["Title"] = "Delete Menu Item"; }
+<div class="row justify-content-center mt-4"><div class="col-md-5">
+    <div class="card border-0 shadow">
+        <div class="card-header bg-danger text-white fw-bold">⚠️ Confirm Deletion</div>
+        <div class="card-body text-center p-4">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" class="img-thumbnail mb-3" style="max-height:120px;object-fit:cover" alt="" />
+            }
+            <h4>@Model.Name</h4>
+            <p class="text-muted">Price: $@Model.Price.ToString("0.00")</p>
+            <p class="text-danger small">This will permanently delete the menu item.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+                <form asp-action="Delete" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger px-4 fw-bold">Yes, Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div></div>

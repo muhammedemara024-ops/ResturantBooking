@@ -1,0 +1,117 @@
+@model IEnumerable<ResturantBooking.Models.Restaurant>
+@{
+    ViewData["Title"] = "Restaurants";
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages  = ViewBag.TotalPages;
+    string? search  = ViewBag.Search;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold mb-0">Restaurants</h2>
+        @if (!string.IsNullOrEmpty(search))
+        {
+            <small class="text-muted">Results for "<strong>@search</strong>" — @ViewBag.TotalItems found</small>
+        }
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <!-- Inline search (desktop) -->
+        <form asp-action="Index" method="get" class="d-flex">
+            <div class="input-group">
+                <input name="search" class="form-control" placeholder="Search by name, address…" value="@search" />
+                <button class="btn btn-accent" type="submit">🔍 Search</button>
+                @if (!string.IsNullOrEmpty(search))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">✕ Clear</a>
+                }
+            </div>
+        </form>
+        @if (Context.Session.GetString("UserRole") is "RestaurantOwner" or "Admin")
+        {
+            <a asp-action="Create" class="btn btn-warning fw-semibold">+ Add Restaurant</a>
+        }
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <p class="fs-4 text-muted">No restaurants found@(search != null ? " for your search" : "").</p>
+        @if (!string.IsNullOrEmpty(search)) { <a asp-action="Index" class="btn btn-outline-secondary">Clear Search</a> }
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var r in Model)
+        {
+            double avg = r.Reviews != null && r.Reviews.Any() ? r.Reviews.Average(rv => rv.Rating) : 0;
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm overflow-hidden">
+                    @if (!string.IsNullOrEmpty(r.ImageUrl))
+                    {
+                        <img src="@r.ImageUrl" class="card-img-top" style="height:180px;object-fit:cover" alt="@r.Name" />
+                    }
+                    else
+                    {
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height:180px;font-size:3rem">🍽️</div>
+                    }
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-1">@r.Name</h5>
+                        <p class="text-muted small mb-1">📍 @r.Address</p>
+                        @if (!string.IsNullOrEmpty(r.PhoneNumber)) { <p class="text-muted small mb-1">📞 @r.PhoneNumber</p> }
+                        @if (avg > 0)
+                        {
+                            <p class="mb-1 small">
+                                @for (int i = 1; i <= 5; i++) { <span style="color:@(i<=avg?"#f4a261":"#ddd")">★</span> }
+                                <span class="text-muted ms-1">@avg.ToString("0.0") (@r.Reviews!.Count)</span>
+                            </p>
+                        }
+                        @if (!string.IsNullOrEmpty(r.Description))
+                        {
+                            <p class="text-muted small mb-0 mt-1">@(r.Description!.Length > 90 ? r.Description[..90] + "…" : r.Description)</p>
+                        }
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0 d-flex gap-2 flex-wrap pb-3">
+                        <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Details</a>
+                        @if (Context.Session.GetString("UserId") != null)
+                        {
+                            <a asp-controller="Booking" asp-action="Create" asp-route-restaurantId="@r.Id"
+                               class="btn btn-sm btn-warning">Book Now</a>
+                        }
+                        @if (Context.Session.GetString("UserRole") == "Admin" ||
+                             r.OwnerId.ToString() == Context.Session.GetString("UserId"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    onclick="confirmDelete('@Url.Action("Delete","Restaurant",new{id=r.Id})', '@r.Name.Replace("'","\\'")')">
+                                Delete
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1)
+    {
+        <nav class="mt-5 d-flex justify-content-center">
+            <ul class="pagination">
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage-1)" asp-route-search="@search">‹ Prev</a>
+                </li>
+                @for (int p = 1; p <= totalPages; p++)
+                {
+                    <li class="page-item @(p == currentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-search="@search">@p</a>
+                    </li>
+                }
+                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage+1)" asp-route-search="@search">Next ›</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}

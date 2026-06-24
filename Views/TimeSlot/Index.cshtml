@@ -1,0 +1,30 @@
+@model IEnumerable<ResturantBooking.Models.TimeSlot>
+@{ ViewData["Title"] = "Time Slots"; }
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Time Slots</h2>
+    @if (Context.Session.GetString("UserRole") == "Admin")
+    {
+        <a asp-action="Create" class="btn btn-warning">+ Add Slot</a>
+    }
+</div>
+<table class="table table-hover">
+    <thead class="table-light"><tr><th>#</th><th>Start</th><th>End</th><th>Display</th><th>Actions</th></tr></thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.Id</td>
+                <td>@s.StartTime.ToString(@"hh\:mm")</td>
+                <td>@s.EndTime.ToString(@"hh\:mm")</td>
+                <td>@s.DisplayTime</td>
+                <td>
+                    @if (Context.Session.GetString("UserRole") == "Admin")
+                    {
+                        <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@s.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

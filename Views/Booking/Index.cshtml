@@ -1,0 +1,105 @@
+@model IEnumerable<ResturantBooking.Models.Booking>
+@{
+    ViewData["Title"] = "Bookings";
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages  = ViewBag.TotalPages;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">My Bookings</h2>
+    <a asp-action="Create" class="btn btn-warning fw-semibold">+ New Booking</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <p class="fs-5 text-muted">No bookings yet.</p>
+        <a asp-controller="Restaurant" asp-action="Index" class="btn btn-warning">Browse Restaurants</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th><th>Restaurant</th><th>Table</th><th>Date</th>
+                    <th>Time</th><th>Guests</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    string badgeClass = b.Status switch {
+                        ResturantBooking.Models.BookingStatus.Confirmed  => "bg-success",
+                        ResturantBooking.Models.BookingStatus.Cancelled  => "bg-danger",
+                        ResturantBooking.Models.BookingStatus.Completed  => "bg-secondary",
+                        _ => "bg-warning text-dark"
+                    };
+                    <tr>
+                        <td>@b.Id</td>
+                        <td>@b.Table?.Restaurant?.Name</td>
+                        <td>@b.Table?.TableNumber</td>
+                        <td>@b.BookingDate.ToString("MMM dd, yyyy")</td>
+                        <td>@b.TimeSlot?.DisplayTime</td>
+                        <td>@b.NumberOfGuests</td>
+                        <td><span class="badge @badgeClass">@b.Status</span></td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <a asp-action="Details" asp-route-id="@b.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                                @if (b.Status == ResturantBooking.Models.BookingStatus.Pending)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@b.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@b.Id" />
+                                        <input type="hidden" name="status" value="3" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('Cancel this booking?')">Cancel</button>
+                                    </form>
+                                }
+                                @if (Context.Session.GetString("UserRole") is "Admin" or "RestaurantOwner")
+                                {
+                                    @if (b.Status == ResturantBooking.Models.BookingStatus.Pending)
+                                    {
+                                        <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@b.Id" />
+                                            <input type="hidden" name="status" value="2" />
+                                            <button type="submit" class="btn btn-sm btn-success">Confirm</button>
+                                        </form>
+                                    }
+                                }
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        onclick="confirmDelete('@Url.Action("Delete","Booking",new{id=b.Id})',
+                                        'Booking #@b.Id')">
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <nav class="mt-4 d-flex justify-content-center">
+            <ul class="pagination">
+                <li class="page-item @(currentPage==1?"disabled":"")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage-1)">‹</a>
+                </li>
+                @for (int p = 1; p <= totalPages; p++)
+                {
+                    <li class="page-item @(p==currentPage?"active":"")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@p">@p</a>
+                    </li>
+                }
+                <li class="page-item @(currentPage==totalPages?"disabled":"")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage+1)">›</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}

@@ -1,0 +1,33 @@
+@model IEnumerable<ResturantBooking.Models.MenuItem>
+@{ ViewData["Title"] = "Menu Items"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Menu Items</h2>
+    <a asp-action="Create" class="btn btn-warning">+ Add Item</a>
+</div>
+
+<div class="row g-3">
+    @foreach (var m in Model)
+    {
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                @if (!string.IsNullOrEmpty(m.ImageUrl))
+                {
+                    <img src="@m.ImageUrl" class="card-img-top" style="height:160px;object-fit:cover" alt="@m.Name" />
+                }
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="fw-bold mb-1">@m.Name</h6>
+                        <span class="text-warning fw-bold">$@m.Price.ToString("0.00")</span>
+                    </div>
+                    <small class="text-muted">@m.Description</small>
+                    <p class="text-muted small mt-2 mb-0">@m.Restaurant?.Name</p>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@m.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

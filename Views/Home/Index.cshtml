@@ -1,0 +1,91 @@
+@model IEnumerable<ResturantBooking.Models.Restaurant>
+@{ ViewData["Title"] = "Home"; }
+
+<!-- Hero -->
+<div class="p-5 mb-5 rounded-4 text-white shadow"
+     style="background: linear-gradient(135deg,#e85d04,#dc2f02)">
+    <h1 class="display-5 fw-bold">Find & Book Your Perfect Table</h1>
+    <p class="col-md-7 fs-5 mb-4">Discover top restaurants, view menus, and reserve a table in seconds.</p>
+    <div class="d-flex gap-3 flex-wrap">
+        <a class="btn btn-light btn-lg fw-semibold px-4" asp-controller="Restaurant" asp-action="Index">Browse Restaurants</a>
+        @if (Context.Session.GetString("UserId") == null)
+        {
+            <a class="btn btn-outline-light btn-lg px-4" asp-controller="Account" asp-action="Register">Join Free</a>
+        }
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row text-center mb-5 g-3">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 rounded-4">
+            <h2 class="fw-bold" style="color:#e85d04">@ViewBag.RestaurantCount</h2>
+            <p class="text-muted mb-0">Restaurants</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 rounded-4">
+            <h2 class="fw-bold" style="color:#e85d04">@ViewBag.BookingCount</h2>
+            <p class="text-muted mb-0">Bookings Made</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 rounded-4">
+            <h2 class="fw-bold" style="color:#e85d04">@ViewBag.UserCount</h2>
+            <p class="text-muted mb-0">Happy Members</p>
+        </div>
+    </div>
+</div>
+
+<!-- Search bar -->
+<div class="mb-5">
+    <form asp-controller="Restaurant" asp-action="Index" method="get" class="row g-2 justify-content-center">
+        <div class="col-md-7">
+            <div class="input-group input-group-lg shadow-sm">
+                <input name="search" class="form-control" placeholder="Search by name, address, cuisine…" />
+                <button class="btn btn-warning fw-semibold px-4" type="submit">🔍 Search</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Featured Restaurants -->
+<h3 class="mb-4 fw-bold">Featured Restaurants</h3>
+<div class="row g-4">
+    @foreach (var r in Model)
+    {
+        double avg = r.Reviews != null && r.Reviews.Any() ? r.Reviews.Average(rv => rv.Rating) : 0;
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                @if (!string.IsNullOrEmpty(r.ImageUrl))
+                {
+                    <img src="@r.ImageUrl" class="card-img-top" style="height:190px;object-fit:cover" alt="@r.Name" />
+                }
+                else
+                {
+                    <div class="bg-light d-flex align-items-center justify-content-center" style="height:190px;font-size:3.5rem">🍽️</div>
+                }
+                <div class="card-body">
+                    <h5 class="fw-bold">@r.Name</h5>
+                    <p class="text-muted small mb-1">📍 @r.Address</p>
+                    @if (avg > 0)
+                    {
+                        <p class="mb-1 small">
+                            @for (int i = 1; i <= 5; i++) { <span style="color:@(i<=avg?"#f4a261":"#ddd")">★</span> }
+                            <span class="text-muted">(@avg.ToString("0.0"))</span>
+                        </p>
+                    }
+                </div>
+                <div class="card-footer bg-transparent border-0 d-flex gap-2 pb-3">
+                    <a asp-controller="Restaurant" asp-action="Details" asp-route-id="@r.Id"
+                       class="btn btn-sm btn-outline-warning">Details</a>
+                    @if (Context.Session.GetString("UserId") != null)
+                    {
+                        <a asp-controller="Booking" asp-action="Create" asp-route-restaurantId="@r.Id"
+                           class="btn btn-sm btn-warning">Book Now</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

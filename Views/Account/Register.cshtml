@@ -1,0 +1,135 @@
+@model ResturantBooking.ViewModels.RegisterViewModel
+@{ ViewData["Title"] = "Register"; }
+
+<div class="row justify-content-center mt-3">
+    <div class="col-md-6">
+        <div class="card border-0 shadow">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-1">Create Account</h3>
+                <p class="text-muted mb-4">Join RestaurantBook today</p>
+
+                <form asp-action="Register" method="post" enctype="multipart/form-data">
+
+                    @* Show all server-side errors (ModelState + DB duplicate check) *@
+                    @if (!ViewContext.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            <ul class="mb-0 ps-3">
+                                @foreach (var entry in ViewContext.ModelState.Values)
+                                {
+                                    @foreach (var error in entry.Errors)
+                                    {
+                                        <li>@error.ErrorMessage</li>
+                                    }
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label fw-semibold"></label>
+                        <input asp-for="FullName" class="form-control @(ViewContext.ModelState["FullName"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                               placeholder="John Doe" />
+                        <span asp-validation-for="FullName" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control @(ViewContext.ModelState["Email"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                               placeholder="email@example.com" />
+                        <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+                        @* Server-side duplicate email error shows here via asp-validation-for *@
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                        <input asp-for="PhoneNumber" class="form-control @(ViewContext.ModelState["PhoneNumber"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                               placeholder="+20 100 000 0000" />
+                        <span asp-validation-for="PhoneNumber" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                        <input asp-for="Password" class="form-control @(ViewContext.ModelState["Password"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                               placeholder="Min 6 chars, upper, lower, number"
+                               id="passwordInput" />
+                        <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
+                        @* Password strength bar (pure JS, no Razor inside JS) *@
+                        <div class="progress mt-2" style="height:5px">
+                            <div id="strengthBar" class="progress-bar" style="width:0%;transition:width .3s"></div>
+                        </div>
+                        <small id="strengthText" class="text-muted"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label fw-semibold"></label>
+                        <input asp-for="ConfirmPassword" class="form-control @(ViewContext.ModelState["ConfirmPassword"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                               placeholder="Repeat password" />
+                        <span asp-validation-for="ConfirmPassword" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ProfileImage" class="form-label fw-semibold">
+                            Profile Picture <span class="text-muted fw-normal">(optional)</span>
+                        </label>
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <img id="profilePreview" src="#" alt="preview"
+                                 class="rounded-circle d-none border"
+                                 style="width:72px;height:72px;object-fit:cover" />
+                            <input asp-for="ProfileImage" type="file" class="form-control"
+                                   accept="image/*" id="profileImageInput" />
+                        </div>
+                        <small class="text-muted">JPG, PNG, WEBP — max 10 MB</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100 fw-bold py-2">Create Account</button>
+                </form>
+
+                <hr />
+                <p class="text-center mb-0">
+                    Already registered? <a asp-action="Login" class="text-warning fw-semibold">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        // ── Profile image live preview ────────────────────────────────────
+        document.getElementById('profileImageInput').addEventListener('change', function () {
+            var file = this.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var preview = document.getElementById('profilePreview');
+                preview.src = e.target.result;
+                preview.classList.remove('d-none');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // ── Password strength meter ───────────────────────────────────────
+        document.getElementById('passwordInput').addEventListener('input', function () {
+            var pw = this.value;
+            var score = 0;
+            if (pw.length >= 6)              score++;
+            if (/[A-Z]/.test(pw))            score++;
+            if (/[a-z]/.test(pw))            score++;
+            if (/[0-9]/.test(pw))            score++;
+            if (/[^a-zA-Z0-9]/.test(pw))     score++;
+
+            var bar   = document.getElementById('strengthBar');
+            var label = document.getElementById('strengthText');
+            var pct   = (score / 5) * 100;
+            bar.style.width = pct + '%';
+            bar.className = 'progress-bar';
+
+            var colors = ['', 'bg-danger',  'bg-danger', 'bg-warning', 'bg-info', 'bg-success'];
+            var levels = ['', 'Very Weak', 'Weak',      'Fair',       'Strong',  'Very Strong'];
+            if (score > 0) bar.classList.add(colors[score]);
+            label.textContent = score > 0 ? levels[score] : '';
+        });
+    </script>
+}

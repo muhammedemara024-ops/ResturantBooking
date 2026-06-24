@@ -1,0 +1,47 @@
+@model ResturantBooking.Models.Booking
+@{ ViewData["Title"] = "Edit Booking"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-4">Edit Booking</h3>
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="CustomerId" />
+                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="TableId" class="form-label fw-semibold">Table</label>
+                        <select asp-for="TableId" asp-items="ViewBag.Tables" class="form-select">
+                            <option value="">-- Select Table --</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="TimeSlotId" class="form-label fw-semibold">Time Slot</label>
+                        <select asp-for="TimeSlotId" asp-items="ViewBag.TimeSlots" class="form-select">
+                            <option value="">-- Select Time --</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="BookingDate" class="form-label fw-semibold"></label>
+                        <input asp-for="BookingDate" class="form-control" type="date" />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NumberOfGuests" class="form-label fw-semibold"></label>
+                        <input asp-for="NumberOfGuests" class="form-control" type="number" min="1" max="20" />
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="Status" class="form-label fw-semibold"></label>
+                        <select asp-for="Status" asp-items="Html.GetEnumSelectList<ResturantBooking.Models.BookingStatus>()" class="form-select"></select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary fw-bold">Save Changes</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

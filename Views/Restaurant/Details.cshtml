@@ -1,0 +1,109 @@
+@model ResturantBooking.Models.Restaurant
+@{ ViewData["Title"] = Model.Name; }
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Restaurant" asp-action="Index">Restaurants</a></li>
+        <li class="breadcrumb-item active">@Model.Name</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-8">
+        <h2 class="fw-bold">@Model.Name</h2>
+        <p class="text-muted">📍 @Model.Address</p>
+        @if (!string.IsNullOrEmpty(Model.PhoneNumber)) { <p class="text-muted">📞 @Model.PhoneNumber</p> }
+        @if (!string.IsNullOrEmpty(Model.Description)) { <p>@Model.Description</p> }
+
+        <!-- Tables -->
+        <h5 class="mt-4 fw-bold">Tables</h5>
+        @if (Model.Tables?.Any() == true)
+        {
+            <div class="row g-2 mb-3">
+                @foreach (var t in Model.Tables)
+                {
+                    <div class="col-auto">
+                        <span class="badge @(t.IsAvailable ? "bg-success" : "bg-secondary") fs-6">
+                            Table @t.TableNumber — @t.Capacity seats
+                        </span>
+                    </div>
+                }
+            </div>
+        }
+        else { <p class="text-muted">No tables added yet.</p> }
+
+        <!-- Menu -->
+        <h5 class="mt-4 fw-bold">Menu</h5>
+        @if (Model.MenuItems?.Any() == true)
+        {
+            <div class="row g-3">
+                @foreach (var m in Model.MenuItems)
+                {
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body py-2 px-3">
+                                <div class="d-flex justify-content-between">
+                                    <strong>@m.Name</strong>
+                                    <span class="text-warning fw-bold">$@m.Price.ToString("0.00")</span>
+                                </div>
+                                @if (!string.IsNullOrEmpty(m.Description))
+                                {
+                                    <small class="text-muted">@m.Description</small>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else { <p class="text-muted">No menu items yet.</p> }
+
+        <!-- Reviews -->
+        <h5 class="mt-4 fw-bold">Reviews</h5>
+        @if (Model.Reviews?.Any() == true)
+        {
+            @foreach (var rv in Model.Reviews)
+            {
+                <div class="card border-0 shadow-sm mb-2">
+                    <div class="card-body py-2 px-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>@rv.Customer?.FullName</strong>
+                            <span>
+                                @for (int i = 1; i <= 5; i++) { <span style="color:@(i <= rv.Rating ? "#f4a261" : "#ccc")">★</span> }
+                            </span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(rv.Comment)) { <p class="mb-0 small mt-1">@rv.Comment</p> }
+                        <small class="text-muted">@rv.CreatedAt.ToString("MMM dd, yyyy")</small>
+                    </div>
+                </div>
+            }
+        }
+        else { <p class="text-muted">No reviews yet. Be the first!</p> }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm sticky-top" style="top:80px">
+            <div class="card-body">
+                <h5 class="fw-bold">Quick Actions</h5>
+                @if (Context.Session.GetString("UserId") != null)
+                {
+                    <a asp-controller="Booking" asp-action="Create" asp-route-restaurantId="@Model.Id"
+                       class="btn btn-warning w-100 mb-2">📅 Book a Table</a>
+                    <a asp-controller="Review" asp-action="Create" asp-route-restaurantId="@Model.Id"
+                       class="btn btn-outline-warning w-100 mb-2">⭐ Write a Review</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-warning w-100 mb-2">Login to Book</a>
+                }
+                @if (Context.Session.GetString("UserRole") is "Admin" || Model.OwnerId.ToString() == Context.Session.GetString("UserId"))
+                {
+                    <hr />
+                    <a asp-controller="Table" asp-action="Create" asp-route-restaurantId="@Model.Id" class="btn btn-outline-secondary w-100 mb-2">+ Add Table</a>
+                    <a asp-controller="MenuItem" asp-action="Create" asp-route-restaurantId="@Model.Id" class="btn btn-outline-secondary w-100 mb-2">+ Add Menu Item</a>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary w-100">Edit Restaurant</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
